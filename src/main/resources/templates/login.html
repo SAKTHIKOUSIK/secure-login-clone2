@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Secure Login Clone - Login</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            /* Deep Blue/Teal Gradient */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .login-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="password"]:focus {
+            border-color: #2c5364;
+            box-shadow: 0 0 0 3px rgba(44, 83, 100, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f, #fdbb2d);
+            /* Rich gradient or just blue? User asked for blue theme. Let's stick to blue. */
+            background: #203a43;
+            /* Fallback */
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 15px;
+            padding: 10px;
+            background: #ffe6e6;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+    <script>
+        function validateForm() {
+            var txtObjects = document.getElementsByTagName("input");
+            for (var i = 0; i < txtObjects.length; i++) {
+                var txtObject = txtObjects[i];
+                if (txtObject.title != "" && (txtObject.type == "text" || txtObject.type == "password")) {
+                    if (Trim(txtObject.value).length == 0) {
+                        alert("Please enter the value for " + txtObject.title);
+                        txtObject.focus();
+                        return false;
+                    }
+                }
+            }
+
+            var str = document.frmLogin.txtPassword.value;
+            str = encryptPWD(str, document.frmLogin.hdnSalt.value, document.frmLogin.hdnItNo.value);
+            document.frmLogin.txtPassword.value = str;
+            return true;
+        }
+
+        function Trim(str) {
+            return str.replace(/^\s+|\s+$/g, '');
+        }
+
+        function encryptPWD(strPwd, strSalt, strit) {
+            if (!strPwd || !strSalt) return null;
+            var strPwdHash = CryptoJS.SHA256(strPwd).toString();
+            for (var z = 0; z < parseInt(strit); z++) {
+                var strMerged = strSalt + strPwdHash;
+                strPwdHash = CryptoJS.SHA256(strMerged).toString();
+            }
+            return strPwdHash;
+        }
+    </script>
+</head>
+
+<body>
+    <div class="login-card">
+        <h2>Secure Login</h2>
+        <p>Welcome back! Please login to your account.</p>
+
+        <form name="frmLogin" th:action="@{/logincheck}" method="post" onsubmit="return validateForm();">
+            <div class="form-group">
+                <label>User Name</label>
+                <input type="text" name="txtName" title="User Name" autocomplete="off" placeholder="Enter username" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="txtPassword" title="Password" autocomplete="off"
+                    placeholder="Enter password" />
+            </div>
+
+            <!-- Hidden Fields Preserved -->
+            <input type="text" name="hdnSalt" th:value="${salt}" />
+            <input type="text" name="hdnItNo" th:value="${itno}" />
+
+            <div th:if="${msg != null and !msg.isEmpty()}" class="error-message" th:text="${msg}"></div>
+
+            <input type="submit" value="Login" class="btn-submit" />
+        </form>
+    </div>
+</body>
+
+</html>

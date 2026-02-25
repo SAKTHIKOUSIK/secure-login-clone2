@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Dashboard</title></head>
+<body>
+    <h1>Welcome to Dashboard!</h1>
+    <p>Logged in as: <b th:text="${session.userid}"></b></p>
+    <a href="/logout">Logout</a>
+</body>
+</html>
